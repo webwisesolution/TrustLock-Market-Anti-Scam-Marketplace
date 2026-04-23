@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TrustLock Market | Anti-Scam Marketplace</title>
+    <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f8fafc; }
+        .transition-smooth { transition: all 0.2s ease; }
+        .trust-badge { background: linear-gradient(135deg, #0f2b3d, #1e4a6b); }
+        .escrow-card { border-left: 4px solid #0e7c32; }
+        .dispute-bg { background: #fff6e5; }
+        .modal-transition { transition: opacity 0.2s ease, visibility 0.2s ease; }
+        .product-card:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1); }
+        .trust-score-bar { height: 6px; border-radius: 4px; background: #e2e8f0; overflow: hidden; }
+        .trust-fill { background: #0f3b2c; border-radius: 4px; height: 100%; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Hero -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-shield-alt text-2xl text-emerald-700"></i>
+                <span class="font-bold text-xl tracking-tight text-gray-800">TrustLock <span class="text-emerald-700">Market</span></span>
+                <span class="ml-2 bg-emerald-100 text-emerald-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Anti‑Scam Layer</span>
+            </div>
+            <div class="flex gap-2 text-sm text-gray-600">
+                <div class="hidden sm:flex items-center gap-1"><i class="fas fa-check-circle text-emerald-600"></i><span>ID+Phone verified</span></div>
+                <div class="hidden sm:flex items-center gap-1"><i class="fas fa-lock text-emerald-600"></i><span>Escrow protection</span></div>
+                <div class="flex items-center gap-1"><i class="fas fa-gavel text-amber-600"></i><span>Dispute resolution</span></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Trust intro banner -->
+        <div class="bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl text-white p-5 mb-8 shadow-md">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-handshake"></i> Zero trust in scams? We fixed it.</h2>
+                    <p class="text-slate-200 text-sm mt-1 max-w-xl">✅ Verified sellers (ID + Phone + Activity score) | 🔐 Escrow holds money until you confirm delivery | 📊 Live Trust Scores | ⚖️ Built-in dispute resolution flow</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl text-sm font-mono"><i class="fas fa-chart-line"></i> TrustScore = Verification + Activity</div>
+            </div>
+        </div>
+
+        <!-- Filter controls + Verified sellers toggle -->
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-6 bg-white p-4 rounded-xl shadow-sm border">
+            <div class="flex items-center gap-3">
+                <span class="font-medium text-gray-700"><i class="fas fa-filter"></i> Filter:</span>
+                <button id="filterAllBtn" class="px-4 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 transition">All sellers</button>
+                <button id="filterVerifiedOnlyBtn" class="px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition"><i class="fas fa-id-card"></i> Verified only (ID+Phone)</button>
+            </div>
+            <div class="text-xs text-gray-500 bg-gray-50 px-3 py-1.5 rounded-full"><i class="fas fa-shield-heart"></i> Escrow active on every purchase</div>
+        </div>
+
+        <!-- Product grid will be injected here -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12"></div>
+
+        <!-- "How it works" section (Trust & Escrow explanation) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8 pt-4 border-t border-gray-200">
+            <div class="flex gap-3 items-start"><i class="fas fa-id-card text-2xl text-emerald-600"></i><div><h3 class="font-semibold">Verified sellers</h3><p class="text-sm text-gray-600">ID + Phone number + Activity score (orders/feedback). No anonymous scammers.</p></div></div>
+            <div class="flex gap-3 items-start"><i class="fas fa-hand-holding-usd text-2xl text-emerald-600"></i><div><h3 class="font-semibold">Escrow payments</h3><p class="text-sm text-gray-600">Money held securely. Released only after you confirm delivery — zero risk.</p></div></div>
+            <div class="flex gap-3 items-start"><i class="fas fa-balance-scale text-2xl text-emerald-600"></i><div><h3 class="font-semibold">Dispute resolution</h3><p class="text-sm text-gray-600">Raise dispute, escrow freezes, admins mediate within 48h. Fair & fast.</p></div></div>
+        </div>
+    </main>
+
+    <!-- ESCROW MODAL (includes delivery confirmation & dispute resolution flow) -->
+    <div id="escrowModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 invisible opacity-0 modal-transition transition-all">
+        <div class="bg-white rounded-2xl max-w-lg w-full mx-4 shadow-2xl transform transition-all overflow-hidden">
+            <div class="flex justify-between items-center border-b px-6 py-4 bg-gray-50">
+                <h3 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-shield-alt text-emerald-600"></i> Escrow Protected Order</h3>
+                <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+            </div>
+            <div id="modalDynamicContent" class="p-6 space-y-5">
+                <!-- content fully dynamic via JS -->
+            </div>
+            <div class="bg-gray-50 px-6 py-4 flex justify-end border-t">
+                <button id="modalCloseFooter" class="px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- SAMPLE PRODUCTS & SELLER DATA (TrustScore + Verification + Activity) ----------
+        const productsData = [
+            {
+                id: 1,
+                name: "iPhone 14 Pro - 256GB Deep Purple",
+                price: 799,
+                image: "📱",
+                seller: {
+                    name: "TechTrust Hub",
+                    idVerified: true,
+                    phoneVerified: true,
+                    activityScore: 98,        // % positive activity
+                    totalOrders: 342,
+                    trustScore: 97,            // computed overall
+                    badge: "GOLD SELLER"
+                }
+            },
+            {
+                id: 2,
+                name: "Sony WH-1000XM5 Noise Cancelling Headphones",
+                price: 299,
+                image: "🎧",
+                seller: {
+                    name: "Audio Elite",
+                    idVerified: true,
+                    phoneVerified: false,
+                    activityScore: 92,
+                    totalOrders: 187,
+                    trustScore: 78,
+                    badge: "STANDARD"
+                }
+            },
+            {
+                id: 3,
+                name: "Fujifilm Instax Mini 11 (Polaroid Camera)",
+                price: 69,
+                image: "📸",
+                seller: {
+                    name: "RetroMoments",
+                    idVerified: true,
+                    phoneVerified: true,
+                    activityScore: 100,
+                    totalOrders: 56,
+                    trustScore: 96,
+                    badge: "TRUSTED+"
+                }
+            },
+            {
+                id: 4,
+                name: "Garmin Forerunner 255 Smartwatch",
+                price: 349,
+                image: "⌚",
+                seller: {
+                    name: "WearableTech",
+                    idVerified: false,
+                    phoneVerified: true,
+                    activityScore: 88,
+                    totalOrders: 112,
+                    trustScore: 63,
+                    badge: "BASIC"
+                }
+            },
+            {
+                id: 5,
+                name: "MacBook Air M1 13'' 256GB (Refurb)",
+                price: 749,
+                image: "💻",
+                seller: {
+                    name: "AppleResell Pro",
+                    idVerified: true,
+                    phoneVerified: true,
+                    activityScore: 96,
+                    totalOrders: 520,
+                    trustScore: 95,
+                    badge: "VERIFIED PRO"
+                }
+            }
+        ];
+
+        // Helper: compute trust level text
+        function getTrustLevel(score) {
+            if (score >= 90) return "Excellent";
+            if (score >= 75) return "High";
+            if (score >= 60) return "Moderate";
+            return "Caution";
+        }
+
+        // Render product cards based on filter (verified only = idVerified + phoneVerified)
+        let currentFilter = "all"; // 'all' or 'verified'
+
+        function renderProducts() {
+            const filtered = currentFilter === "verified" 
+                ? productsData.filter(p => p.seller.idVerified === true && p.seller.phoneVerified === true)
+                : [...productsData];
+            
+            const container = document.getElementById("productsGrid");
+            if (!container) return;
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-xl shadow"><i class="fas fa-info-circle text-3xl text-gray-400 mb-2"></i><p class="text-gray-500">No sellers with complete verification found. Show all sellers to see listings.</p><button id="resetFilterShowAll" class="mt-3 text-emerald-600 underline">Show all sellers</button></div>`;
+                const resetBtn = document.getElementById("resetFilterShowAll");
+                if (resetBtn) resetBtn.addEventListener("click", () => { currentFilter = "all"; renderProducts(); updateFilterButtonUI(); });
+                return;
+            }
+            
+            container.innerHTML = filtered.map(product => {
+                const seller = product.seller;
+                const trustScore = seller.trustScore;
+                const trustWidth = Math.min(100, Math.max(0, trustScore));
+                const isFullyVerified = seller.idVerified && seller.phoneVerified;
+                const activityDisplay = `${seller.activityScore}% positive (${seller.totalOrders} orders)`;
+                
+                return `
+                    <div class="product-card bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition-smooth cursor-default">
+                        <div class="h-32 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-5xl">${product.image}</div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-bold text-lg text-gray-800">${product.name}</h3>
+                                <span class="font-bold text-emerald-700">$${product.price}</span>
+                            </div>
+                            <!-- Seller info + verification badges -->
+                            <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                                <span class="font-medium text-gray-700"><i class="fas fa-store"></i> ${seller.name}</span>
+                                ${seller.idVerified ? '<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-[11px]"><i class="fas fa-id-card"></i> ID✓</span>' : '<span class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full text-[11px]"><i class="fas fa-id-card"></i> ID?</span>'}
+                                ${seller.phoneVerified ? '<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-[11px]"><i class="fas fa-phone-alt"></i> Phone✓</span>' : '<span class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full text-[11px]"><i class="fas fa-phone-alt"></i> Phone?</span>'}
+                                ${isFullyVerified ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold"><i class="fas fa-certificate"></i> Verified Seller</span>' : ''}
+                            </div>
+                            <!-- Activity Score & Trust Score bar -->
+                            <div class="mt-3 text-xs space-y-1.5">
+                                <div class="flex justify-between"><span class="text-gray-500">📊 Activity score:</span><span class="font-medium">${activityDisplay}</span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-500"><i class="fas fa-chart-simple"></i> Trust Score:</span><span class="font-bold ${trustScore>=80?'text-emerald-700':trustScore>=60?'text-amber-600':'text-red-500'}">${trustScore}/100 · ${getTrustLevel(trustScore)}</span></div>
+                                <div class="trust-score-bar"><div class="trust-fill" style="width: ${trustWidth}%; background: ${trustScore>=80?'#0f3b2c':trustScore>=60?'#f59e0b':'#dc2626'}"></div></div>
+                            </div>
+                            <!-- Escrow badge and buy button -->
+                            <div class="mt-4 flex justify-between items-center">
+                                <div class="text-emerald-700 bg-emerald-50 text-[11px] font-semibold px-2 py-1 rounded-full"><i class="fas fa-lock"></i> Escrow protected</div>
+                                <button data-id="${product.id}" class="buyNowBtn bg-slate-800 hover:bg-emerald-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-1"><i class="fas fa-hand-holding-usd"></i> Buy with Escrow</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // attach buy now events after render
+            document.querySelectorAll('.buyNowBtn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = parseInt(btn.getAttribute('data-id'));
+                    const product = filtered.find(p => p.id === productId);
+                    if (product) openEscrowModal(product);
+                });
+            });
+        }
+        
+        function updateFilterButtonUI() {
+            const allBtn = document.getElementById("filterAllBtn");
+            const verifiedBtn = document.getElementById("filterVerifiedOnlyBtn");
+            if (currentFilter === "all") {
+                allBtn.classList.add("bg-gray-800", "text-white");
+                allBtn.classList.remove("bg-gray-100", "text-gray-800");
+                verifiedBtn.classList.remove("bg-emerald-700", "text-white");
+                verifiedBtn.classList.add("bg-emerald-50", "text-emerald-700");
+            } else {
+                verifiedBtn.classList.add("bg-emerald-700", "text-white");
+                verifiedBtn.classList.remove("bg-emerald-50", "text-emerald-700");
+                allBtn.classList.remove("bg-gray-800", "text-white");
+                allBtn.classList.add("bg-gray-100", "text-gray-800");
+            }
+        }
+        
+        // ---------- ESCROW & DISPUTE RESOLUTION FLOW (modal state machine) ----------
+        let currentModalState = {
+            product: null,
+            seller: null,
+            orderStatus: "ESCROW",     // ESCROW, COMPLETED, DISPUTED
+            disputeReason: "",
+            disputeSubmitted: false
+        };
+        
+        const modalEl = document.getElementById("escrowModal");
+        const modalDynamic = document.getElementById("modalDynamicContent");
+        
+        function closeModal() {
+            modalEl.classList.add("invisible", "opacity-0");
+            setTimeout(() => { modalEl.style.visibility = "hidden"; }, 200);
+            // reset state after closing to avoid glitches
+            currentModalState.orderStatus = "ESCROW";
+            currentModalState.disputeSubmitted = false;
+            currentModalState.disputeReason = "";
+        }
+        
+        function openEscrowModal(product) {
+            // reset inner state for new order
+            currentModalState = {
+                product: product,
+                seller: { ...product.seller },
+                orderStatus: "ESCROW",
+                disputeReason: "",
+                disputeSubmitted: false
+            };
+            updateModalUI();
+            modalEl.classList.remove("invisible", "opacity-0");
+            modalEl.style.visibility = "visible";
+        }
+        
+        function updateModalUI() {
+            if (!modalDynamic) return;
+            const { product, seller, orderStatus, disputeSubmitted, disputeReason } = currentModalState;
+            if (!product) return;
+            
+            const trustScore = seller.trustScore;
+            const fullyVerified = seller.idVerified && seller.phoneVerified;
+            const activityDisplay = `${seller.activityScore}% positive · ${seller.totalOrders} orders`;
+            
+            // Base seller info (always visible)
+            let html = `
+                <div class="border-b pb-3">
+                    <div class="flex justify-between items-start">
+                        <div><span class="font-bold text-lg">${product.name}</span><span class="ml-2 text-emerald-700 font-bold">$${product.price}</span></div>
+                        <div class="bg-emerald-50 text-emerald-800 text-xs px-2 py-1 rounded-full"><i class="fas fa-shield-alt"></i> ESCROW ACTIVE</div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 space-y-2">
+                    <div class="flex justify-between items-center"><span class="font-semibold">Seller: ${seller.name}</span> ${fullyVerified ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs"><i class="fas fa-check-circle"></i> Verified (ID+Phone)</span>' : '<span class="text-amber-600 text-xs">Partial verification</span>'}</div>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div><i class="fas fa-id-card"></i> ID: ${seller.idVerified ? '✅ Verified' : '❌ Not verified'}</div>
+                        <div><i class="fas fa-phone-alt"></i> Phone: ${seller.phoneVerified ? '✅ Verified' : '❌ Unverified'}</div>
+                        <div class="col-span-2"><i class="fas fa-chart-line"></i> Activity: ${activityDisplay}</div>
+                        <div class="col-span-2"><i class="fas fa-medal"></i> Trust Score: <strong>${trustScore}/100</strong> (${getTrustLevel(trustScore)})</div>
+                    </div>
+                </div>
+            `;
+            
+            // ESCROW STATUS SECTION dynamic depending on orderStatus
+            if (orderStatus === "ESCROW") {
+                html += `
+                    <div class="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded-md">
+                        <div class="flex items-center gap-2 text-emerald-800 font-semibold"><i class="fas fa-hourglass-half"></i> Payment in Escrow</div>
+                        <p class="text-sm text-gray-700 mt-1">💰 $${product.price} is held securely by TrustLock. Funds will be released to seller ONLY after you confirm delivery.</p>
+                        <div class="flex flex-wrap gap-3 mt-4">
+                            <button id="confirmDeliveryBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-1"><i class="fas fa-check-circle"></i> ✅ Confirm Delivery (Release Escrow)</button>
+                            <button id="raiseDisputeBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-800 px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-1"><i class="fas fa-gavel"></i> ⚖️ Raise Dispute</button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-3"><i class="fas fa-info-circle"></i> Only click "Confirm Delivery" if you received the item as described. Escrow protects you.</p>
+                    </div>
+                `;
+            } 
+            else if (orderStatus === "COMPLETED") {
+                html += `
+                    <div class="border-l-4 border-green-600 bg-green-50 p-4 rounded-md text-green-800">
+                        <div class="flex items-center gap-2 font-bold"><i class="fas fa-check-double"></i> Order completed</div>
+                        <p class="text-sm mt-1">✅ Payment of $${product.price} has been released to seller. Transaction finalized.</p>
+                        <div class="mt-2 text-xs text-gray-600">Thank you for trusting Escrow — you confirmed delivery, funds released.</div>
+                    </div>
+                `;
+            }
+            else if (orderStatus === "DISPUTED") {
+                html += `
+                    <div class="border-l-4 border-red-500 bg-red-50 p-4 rounded-md text-red-800">
+                        <div class="flex items-center gap-2 font-bold"><i class="fas fa-exclamation-triangle"></i> DISPUTE ACTIVE • Escrow Frozen</div>
+                        <p class="text-sm mt-1">⚠️ Funds are locked. Our dispute resolution team is reviewing the case.</p>
+                        <div class="bg-white p-2 rounded-md text-sm mt-2"><i class="fas fa-comment"></i> <strong>Dispute reason:</strong> ${disputeReason || "Not specified"}</div>
+                        <p class="text-xs mt-2"><i class="fas fa-clock"></i> Resolution within 48 hours. Both parties will receive final decision & escrow will be released accordingly.</p>
+                    </div>
+                `;
+            }
+            
+            // If dispute submitted but still in ESCROW view? Actually we show dispute form inside raise dispute flow (inline replacement)
+            // To handle "Raise Dispute" we will attach events after rendering, but we also need to show dispute form conditionally
+            // However we will implement using event listeners that dynamically replace content when clicking Raise Dispute
+            modalDynamic.innerHTML = html;
+            
+            // Attach escrow actions if status ESCROW
+            if (orderStatus === "ESCROW") {
+                const confirmBtn = document.getElementById("confirmDeliveryBtn");
+                const disputeBtn = document.getElementById("raiseDisputeBtn");
+                if (confirmBtn) {
+                    confirmBtn.addEventListener("click", () => {
+                        if (currentModalState.orderStatus === "ESCROW") {
+                            currentModalState.orderStatus = "COMPLETED";
+                            updateModalUI();
+                        }
+                    });
+                }
+                if (disputeBtn) {
+                    disputeBtn.addEventListener("click", () => {
+                        // Show dispute resolution flow (form inside same modal)
+                        showDisputeFlowForm();
+                    });
+                }
+            }
+        }
+        
+        // Show dispute form (part of the dispute resolution flow)
+        function showDisputeFlowForm() {
+            if (currentModalState.orderStatus !== "ESCROW") return;
+            const { product, seller } = currentModalState;
+            const disputeFormHtml = `
+                <div class="border-l-4 border-amber-500 bg-amber-50 p-4 rounded-md">
+                    <div class="font-bold flex items-center gap-2"><i class="fas fa-gavel"></i> Dispute Resolution Flow</div>
+                    <p class="text-sm mt-1">Open a dispute to freeze escrow. TrustLock will mediate and ensure fair outcome.</p>
+                    <div class="mt-3">
+                        <label class="block text-sm font-medium text-gray-700">Reason for dispute *</label>
+                        <textarea id="disputeReasonInput" rows="2" class="mt-1 w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Example: Item not received, damaged, counterfeit, etc."></textarea>
+                        <label class="block text-sm font-medium text-gray-700 mt-2">Additional evidence (simulated)</label>
+                        <input type="text" id="disputeEvidence" class="mt-1 w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Order screenshot / chat proof (demo)">
+                        <div class="flex gap-3 mt-4">
+                            <button id="submitDisputeFinalBtn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm"><i class="fas fa-paper-plane"></i> Submit Dispute & Freeze Escrow</button>
+                            <button id="cancelDisputeBtn" class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            // temporarily replace modal content with dispute form (keeping seller info header & simple)
+            const originalContent = modalDynamic.innerHTML;
+            // Show dispute overlay within modal
+            modalDynamic.innerHTML = `
+                <div class="border-b pb-3">
+                    <div class="flex justify-between"><span class="font-bold">Open Dispute: ${product.name}</span><span class="text-emerald-700">$${product.price}</span></div>
+                    <div class="text-xs text-gray-500">Seller: ${seller.name} · Trust Score ${seller.trustScore}</div>
+                </div>
+                ${disputeFormHtml}
+                <div class="text-xs text-gray-500 mt-2 bg-gray-50 p-2 rounded">Dispute resolution flow: After submission, escrow freezes, both parties provide evidence, TrustLock admin resolves within 48h. Seller doesn't get paid until resolution.</div>
+            `;
+            const submitDispute = document.getElementById("submitDisputeFinalBtn");
+            const cancelDispute = document.getElementById("cancelDisputeBtn");
+            if (submitDispute) {
+                submitDispute.addEventListener("click", () => {
+                    const reasonText = document.getElementById("disputeReasonInput")?.value.trim() || "No reason provided";
+                    const evidence = document.getElementById("disputeEvidence")?.value.trim() || "No evidence uploaded";
+                    currentModalState.orderStatus = "DISPUTED";
+                    currentModalState.disputeSubmitted = true;
+                    currentModalState.disputeReason = `${reasonText} (Evidence: ${evidence.substring(0, 60)})`;
+                    updateModalUI();  // back to disputed UI
+                });
+            }
+            if (cancelDispute) {
+                cancelDispute.addEventListener("click", () => {
+                    updateModalUI(); // back to escrow stage
+                });
+            }
+        }
+        
+        // ---------- FILTER EVENT & INITIAL RENDER ----------
+        function initFilters() {
+            const allBtn = document.getElementById("filterAllBtn");
+            const verifiedBtn = document.getElementById("filterVerifiedOnlyBtn");
+            allBtn.addEventListener("click", () => {
+                currentFilter = "all";
+                renderProducts();
+                updateFilterButtonUI();
+            });
+            verifiedBtn.addEventListener("click", () => {
+                currentFilter = "verified";
+                renderProducts();
+                updateFilterButtonUI();
+            });
+            updateFilterButtonUI();
+        }
+        
+        // modal close buttons
+        function bindModalClose() {
+            const closeBtns = [document.getElementById("closeModalBtn"), document.getElementById("modalCloseFooter")];
+            closeBtns.forEach(btn => {
+                if (btn) btn.addEventListener("click", closeModal);
+            });
+            modalEl.addEventListener("click", (e) => {
+                if (e.target === modalEl) closeModal();
+            });
+        }
+        
+        // Initial render & setup
+        renderProducts();
+        initFilters();
+        bindModalClose();
+    </script>
+</body>
+</html>
